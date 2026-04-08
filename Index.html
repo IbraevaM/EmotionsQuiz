@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Who Wants to Be a Millionaire? - Emotions</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Google Fonts: Montserrat & Rubik -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Rubik:wght@500&display=swap" rel="stylesheet">
+  <style>
+  :root {
+    --main-dark: #111d38;
+    --main-gradient: linear-gradient(140deg, #1a2752 0%, #2a3567 100%);
+    --gold-light: #FFD700;
+    --gold-dark: #bfa13a;
+    --glass: rgba(29,38,65,0.82);
+    --blue-glow: #2b8bf8;
+    --gold-glow: #ffe776;
+    --round: 1.35rem;
+    --shadow: 0 4px 30px 0 rgba(24,31,51,0.64);
+    --border-width: 3px;
+    --btn-bg: linear-gradient(90deg, #283f66 0%, #233968 100%);
+    --btn-gold: linear-gradient(90deg, #ffe776 0%, #ffd700 100%);
+    --btn-hover: linear-gradient(90deg,#283f66 0%, #375598 100%);
+    --progress-bg: #182d4c;
+    --progress-fill: linear-gradient(90deg, #ffe776 10%, #2b8bf8 100%);
+    --life: #ff6f8a;
+    --life-shadow: #ffe0f0;
+    --pale-blue: #b4c9f7;
+  }
+  html, body {
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Montserrat', 'Rubik', Arial, sans-serif;
+    background: var(--main-gradient);
+    color: #fff9ed;
+    overflow-x: hidden;
+  }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: start;
+    justify-content: center;
+    padding: 2vw 2vw 2vw 2vw;
+  }
+  .game-container {
+    width: 100%;
+    max-width: 900px;
+    min-width: 340px;
+    background: var(--glass);
+    border-radius: var(--round);
+    box-shadow: var(--shadow);
+    border: var(--border-width) solid var(--gold-dark);
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+    padding: 1.2em 2em 2.2em 2em;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+    position: relative;
+    z-index: 10;
+  }
+  .game-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 2em;
+    margin-top: 1em;
+    flex-wrap: wrap;
+  }
+  /* Progress bar */
+  .progress-bar-wrap {
+    width: 100%;
+    height: 0.78rem;
+    border-radius: 90px;
+    background: var(--progress-bg);
+    box-shadow: 0 2px 16px #ffd6000e inset;
+    margin-bottom: 0.53em;
+    position: relative;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    border-radius: 90px;
+    width: 0;
+    background: var(--progress-fill);
+    box-shadow: 0 1px 8px #ffe7762c;
+    transition: width 0.31s cubic-bezier(.77,0,.175,1);
+    will-change: width;
+  }
+  /* Left block: Question/answers/lifelines/lives */
+  .game-main {
+    min-width: 290px;
+    flex: 1 1 417px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.08em;
+    align-items: stretch;
+  }
+  .lives-row {
+    display: flex;
+    gap: 0.29em;
+    margin-bottom: .35em;
+    margin-top: -0.5em;
+    align-items: center;
+    user-select: none;
+    min-height: 2.2em;
+  }
+  .life-heart {
+    width: 2em;
+    height: 2em;
+    display: inline-flex;
+    justify-content: center;align-items: center;
+    filter: drop-shadow(0 2px 8px var(--life-shadow));
+    transition: transform .18s;
+  }
+  .life-heart.lost {
+    opacity: 0.35;
+    filter: grayscale(85%) brightness(80%) drop-shadow(0 2px 8px var(--life-shadow));
+    transform: scale(0.87) rotate(-9deg);
+  }
+  /* Lifelines */
+  .lifelines-row {
+    display: flex;
+    gap: 1.2em;
+    margin-bottom: 0.45em;
+    justify-content: flex-start;
+  }
+  .lifeline-btn {
+    background: var(--btn-bg);
+    border: var(--border-width) solid var(--gold-light);
+    color: var(--gold-light);
+    font-size: 1em;
+    border-radius: 0.8em;
+    font-family: 'Montserrat', Arial, sans-serif;
+    font-weight: 700;
+    padding: 0.57em 1.05em;
+    box-shadow: 0 2px 10px #2b8bf866;
+    cursor: pointer;
+    margin-bottom: 0.15em;
+    transition: background .18s, color 0.18s, transform .17s;
+    outline: none;
+    user-select: none;
+    will-change: background, color;
+    display: flex; align-items: center;
+    gap: 0.45em;
+  }
+  .lifeline-btn:hover, .lifeline-btn:active, .lifeline-btn:focus {
+    background: var(--btn-hover);
+    color: #fffde0;
+    transform: scale(1.07);
+  }
+  .lifeline-btn:disabled {
+    background: #1c256a;
+    border-color: #bfa13a;
+    color: #8e8667;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .lifeline-icon {
+    font-size: 1.28em;
+    filter: drop-shadow(0 1px 4px #ffe77699);
+    vertical-align:middle;
+    pointer-events: none;
+  }
+  /* Question */
+  .question-block {
+    background: var(--btn-bg);
+    padding: 1em 1em 1.1em 1em;
+    border-radius: 0.7em;
+    border: var(--border-width) solid var(--gold-dark);
+    box-shadow: 0 2px 10px #ffd70054;
+    font-size: 1.2em;
+    font-family: 'Rubik', Arial, sans-serif;
+    margin-bottom: 0.55em;
+    min-height: 3em;
+    letter-spacing: 0.03em;
+    text-shadow: 0 1px 4px #2b8bf833;
+  }
+  /* Answers */
+  .answers-block {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    width: 100%;
+    user-select: none;
+  }
+  .answer-row {
+    display: flex;
+    gap: 0.9em;
+  }
+  .answer-btn {
+    flex: 1 1 0;
+    background: var(--btn-bg);
+    border: var(--border-width) solid var(--gold-light);
+    color: var(--gold-light);
+    border-radius: 0.7em;
+    font-size: 1.12em;
+    font-family: 'Montserrat', Arial, sans-serif;
+    font-weight: 700;
+    padding: 0.9em 1.4em;
+    margin: 0;
+    box-shadow: 0 2px 10px #ffe77644;
+    cursor: pointer;
+    transition: background .18s, color .14s, box-shadow .19s, transform .17s;
+    outline: none;
+    display: flex; align-items: center; gap: 0.5em;
+    will-change: background, color;
+    position: relative;
+    z-index: 1;
+  }
+  .answer-btn:hover, .answer-btn:active, .answer-btn:focus {
+    background: var(--btn-hover);
+    color: #fffde0;
+    box-shadow: 0 4px 16px var(--gold-glow);
+    transform: scale(1.05);
+  }
+  .answer-btn.correct {
+    background: var(--btn-gold);
+    color: #102341;
+    box-shadow: 0 3px 24px var(--gold-glow);
+    animation: correctFlash .44s;
+    border-color: #ffe776;
+  }
+  .answer-btn.wrong {
+    background: #5c192c;
+    color: #ffd0d0;
+    border-color: #ff6f8a;
+    animation: wrongFlash .44s;
+  }
+  @keyframes correctFlash {
+    0%{background:var(--btn-hover); color: #fff;}
+    60%{background:var(--btn-gold); color: #ffe776;}
+    100%{background:var(--btn-gold); color: #102341;}
+  }
+  @keyframes wrongFlash {
+    0%{background:var(--btn-hover);}
+    60%{background:#ff6f8a;}
+    100%{background:#5c192c;}
+  }
+  /* Money Scale Right */
+  .game-scale {
+    min-width: 170px;
+    max-width: 210px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.13em;
+    align-items: flex-end;
+    padding: 0.4em 0.3em;
+    background: none;
+    user-select: none;
+  }
+  .scale-row {
+    display: flex;
+    align-items: center;
+    gap: 0.18em;
+    font-family: 'Montserrat', Arial, sans-serif;
+    padding: 0.46em 0.9em;
+    border-radius: 0.85em;
+    font-size: 1.03em;
+    min-width: 135px;
+    font-weight: 600;
+    border: var(--border-width) solid transparent;
+    box-shadow: 0 2px 8px #ffe77611;
+    background: transparent;
+    letter-spacing: 0.02em;
+    position: relative;
+    transition: background 0.32s, color 0.23s, border-color 0.23s;
+  }
+  .scale-row.active {
+    background: var(--btn-gold);
+    color: #0b225e;
+    border-color: #ffe776;
+    animation: prizeBlink .49s;
+  }
+  .scale-row.passed {
+    color: #ffe776;
+    background: #233968;
+    border-color: #ffe77677;
+  }
+  .scale-row.safety {
+    font-weight: 700;
+    border-color: var(--gold-dark);
+    color: #ffd700;
+    text-shadow: 0 2px 7px #ffe77697;
+  }
+  .scale-amount {
+    font-size: 1.18em;
+    font-weight: 700;
+    margin-left: 0.6em;
+    font-family: 'Rubik', Arial,sans-serif;
+    letter-spacing: 0.02em;
+  }
+  @keyframes prizeBlink {
+    0%{background:var(--btn-hover);}
+    60%{background:var(--btn-gold);}
+    100%{background:var(--btn-gold);}
+  }
+  /* Overlay: win/gameover */
+  .overlay-final, .overlay-gameover, .overlay-lifeline {
+    position: absolute;
+    inset: 0;
+    background: rgba(17,39,78,0.73);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2.5em;
+    padding: 2em 1em 2em 1em;
+    animation: appearOverlay 0.51s cubic-bezier(.77,0,.175,1);
+    font-family: 'Montserrat', Arial,sans-serif;
+  }
+  @keyframes appearOverlay {
+    0%{opacity:0;transform: scale(1.09);}
+    70%{opacity:0.5;}
+    100%{opacity:1;transform: scale(1);}
+  }
+  .overlay-content {
+    background: rgba(35,32,69,0.89);
+    box-shadow: 0 6.5px 22px #ffd7001a;
+    padding: 2.4em 1.6em;
+    border-radius: var(--round);
+    min-width: 90%;
+    display: flex; flex-direction: column; align-items: center;
+    border: var(--border-width) solid var(--gold-light);
+    position: relative;
+    z-index: 61;
+  }
+  .final-title {
+    font-size: 2em;
+    font-weight: 800;
+    color: #ffe776;
+    margin-bottom: 0.35em;
+    line-height: 1.1;
+    text-align: center;
+    text-shadow: 0 4px 22px #ffe7768a;
+  }
+  .gameover-title {
+    font-size: 2em;
+    font-weight: 800;
+    color: #ff6f8a;
+    margin-bottom: 0.3em;
+    line-height: 1.1;
+    text-align: center;
+    text-shadow: 0 2px 16px #ff6f8aa6;
+  }
+  .overlay-desc {
+    color: #ffe876;
+    font-size: 1.22em;
+    margin-bottom: 1.1em;
+    text-align: center;
+    line-height: 1.43;
+  }
+  .btn-restart {
+    background: var(--btn-gold);
+    color: #0b225e;
+    border: var(--border-width) solid #ffe776;
+    font-weight: 700;
+    font-size: 1.13em;
+    border-radius: 0.8em;
+    padding: 0.7em 2em;
+    margin-top: 0.5em;
+    transition: background .15s, color .14s;
+    cursor: pointer;
+    outline: none;
+  }
+  .btn-restart:hover {
+    background: #ffe876;
+    color: #1a2752;
+    transform: scale(1.04);
+  }
+  /* Overlay: lifeline (call/ask) */
+  .overlay-lifeline {
+    background: rgba(5,26,70,0.57);
+    z-index: 80;
+    padding:2.2em 1em 2.2em 1em;
+  }
+  .overlay-lifeline .overlay-content {
+    min-width: 400px;
+    font-size:1.19em;
+    background: rgba(30,39,91,0.95);
+    color:#ffe776;
+    box-shadow: 0 8px 30px #2b8bf8b0;
+    border-color: #ffe776;
+  }
+  .lifeline-title {
+    font-size: 1.23em;
+    font-weight: 700;
+    color: #ffe776;
+    margin-bottom: .45em;
+    text-align:center;
+  }
+  .lifeline-msg {
+    font-size: 1.13em;
+    font-family: 'Rubik', Arial,sans-serif;
+    color: #ffe776;
+    text-align: center;
+    margin-bottom:.6em;
+  }
+  .lifeline-close {
+    background: var(--btn-gold);
+    color: #102341;
+    border: var(--border-width) solid #ffe776;
+    font-weight: 700;
+    border-radius: 0.6em;
+    padding: 0.55em 1.4em;
+    transition: background .14s, color .13s;
+    cursor: pointer;
+    outline: none;
+    font-size:1.13em;
+  }
+  .lifeline-close:hover {
+    background: #ffe876;
+    color: #183161;
+    transform: scale(1.03);
+  }
+  /* Confetti/fireworks canvas */
+  .firework-canvas {
+    position: absolute;
+    left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:99;
+    border-radius: var(--round);
+    overflow: hidden;
+    touch-action: none;
+  }
+  /* Responsive: phone */
+  @media (max-width: 900px) {
+    .game-container{padding:0.6em 3vw;}
+    .game-row{gap: 1em;}
+    .scale-row{font-size:0.93em;min-width:0;}
+    .game-scale{min-width:100px;}
+  }
+  @media (max-width: 650px) {
+    .game-container{padding:.3em 0.5vw -.7em 0.5vw;min-width:0;}
+    .game-row{flex-direction:column;gap:0.7em;}
+    .game-main{min-width:0;}
+    .game-scale{align-items:center;}
+    .overlay-content{min-width:95vw;}
+  }
+  @media (max-width: 400px) {
+    .overlay-content{min-width:99vw;padding:.9em;}
+    .question-block{padding:.3em;}
+    .lifeline-title{font-size:.95em;}
+    .lifeline-msg{font-size:.94em;}
+    .btn-restart, .lifeline-close{font-size:.95em;}
+  }
+  </style>
+</head>
+<body>
+<div class="game-container">
+  <!-- Progress Bar -->
+  <div class="progress-bar-wrap"><div class="progress-bar"></div></div>
+  <div class="game-row">
+    <!-- LEFT: Main Quiz -->
+    <div class="game-main">
+      <div class="lives-row"></div>
+      <div class="lifelines-row">
+        <button class="lifeline-btn lifeline-5050"><span class="lifeline-icon">🟡</span> 50/50</button>
+        <button class="lifeline-btn lifeline-call"><span class="lifeline-icon">📞</span> Call a Friend</button>
+        <button class="lifeline-btn lifeline-ask"><span class="lifeline-icon">👥</span> Ask the Audience</button>
+      </div>
+      <div class="question-block"></div>
+      <div class="answers-block"></div>
+    </div>
+    <!-- RIGHT: Money Scale -->
+    <div class="game-scale"></div>
+  </div>
+  <!-- Overlays -->
+  <div class="overlay-final" style="display:none;">
+    <canvas class="firework-canvas"></canvas>
+    <div class="overlay-content">
+      <div class="final-title">You are a Millionaire! 🎉</div>
+      <div class="overlay-desc">Congratulations!<br>You won <span class="final-prize"></span></div>
+      <button class="btn-restart">Restart</button>
+    </div>
+  </div>
+  <div class="overlay-gameover" style="display:none;">
+    <div class="overlay-content">
+      <div class="gameover-title">Game Over 💔</div>
+      <div class="overlay-desc">Your prize: <span class="gameover-prize"></span></div>
+      <button class="btn-restart">Try Again</button>
+    </div>
+  </div>
+  <div class="overlay-lifeline" style="display:none;">
+    <div class="overlay-content">
+      <div class="lifeline-title"></div>
+      <div class="lifeline-msg"></div>
+      <button class="lifeline-close">Close</button>
+    </div>
+  </div>
+</div>
+<script>
+// Fisher-Yates Shuffle
+function shuffledArray(arr) {
+  let a = arr.slice(), i = a.length, temp, rand;
+  while (i) {
+    rand = Math.floor(Math.random() * i--);
+    temp = a[i]; a[i] = a[rand]; a[rand] = temp;
+  }
+  return a;
+}
+
+// Money scale (non-burnable: 4,7,10)
+const MONEY_SCALE = [
+  {amount:"$100", safety:false},
+  {amount:"$200", safety:false},
+  {amount:"$300", safety:false},
+  {amount:"$500", safety:true},    // Guaranteed
+  {amount:"$1,000", safety:false},
+  {amount:"$2,000", safety:false},
+  {amount:"$4,000", safety:true},  // Guaranteed
+  {amount:"$8,000", safety:false},
+  {amount:"$16,000", safety:false},
+  {amount:"$1,000,000", safety:true}, // Guaranteed
+];
+
+// Simple base of 10 "emotions" questions
+const QUESTIONS_ORIGINAL = [
+  {
+    q: "Что ты чувствуешь, когда тебе неожиданно дарят приятный сюрприз?",
+    a: ["Sad", "Angry", "Happy", "Cold"], correct:2
+  },
+  {
+    q: "Что человек чувствует, когда теряет что-то важное?",
+    a: ["Excited", "Sad", "Hungry", "Happy"], correct:1
+  },
+  {
+    q: "Что ты чувствуешь, когда не можешь дождаться чего-то классного?",
+    a: ["Cold", "Excited", "Hot", "Angry"], correct:1
+  },
+  {
+    q: "Если на улице холодно, а ты надела слишком тонкую куртку, то тебе будет...",
+    a: ["Cold", "Happy", "Hungry", "Sleepy"], correct:0
+  },
+  {
+    q: "Ты только что пробежала 5 кругов на стадионе и тебе...",
+    a: ["Sad", "Angry", "Hot", "Sleepy"], correct:2
+  },
+  {
+    q: "Ты поздно легла и рано встала. Что ты чувствуешь?",
+    a: ["Sleepy", "Cold", "Excited", "Happy"], correct:0
+  },
+  {
+    q: "Если тебя кто-то разозлит, то ты будешь...",
+    a: ["Angry", "Sad", "Hot", "Excited"], correct:0
+  },
+  {
+    q: "Ты не ела весь день, поэтому вечером ты будешь очень...",
+    a: ["Excited", "Hungry", "Sleepy", "Hot"], correct:1
+  }
+];
+
+// Sounds (base64 WAV blips)
+const sounds = {
+  click: 'data:audio/wav;base64,UklGRlIAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQwAAAAAAADwERF3eh4QgAA+HkNSEBAv0X7U+gBcAA3e3yfinu9gAA',
+  correct: 'data:audio/wav;base64,UklGRkQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQQAAAAAAAB8iABHnllk0YUfYXr1b1SwLgA=',
+  wrong: 'data:audio/wav;base64,UklGRhwAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YSAQAAAAgB+3OUb2F5bZIJpvXQNnkuK8Q6PACAA='
+};
+function playSnd(type) { let url=sounds[type]; let snd=new Audio(url); snd.volume=0.17;snd.play(); }
+
+// --- ELEMENTS ---
+const progressBar = document.querySelector('.progress-bar');
+const livesRow = document.querySelector('.lives-row');
+const lifelineBtns = {
+  fifty: document.querySelector('.lifeline-5050'),
+  call: document.querySelector('.lifeline-call'),
+  ask: document.querySelector('.lifeline-ask')
+};
+const questionBlock = document.querySelector('.question-block');
+const answersBlock = document.querySelector('.answers-block');
+const moneyScale = document.querySelector('.game-scale');
+const overlayFinal = document.querySelector('.overlay-final');
+const overlayGameover = document.querySelector('.overlay-gameover');
+const overlayLifeline = document.querySelector('.overlay-lifeline');
+const fireworkCanvas = document.querySelector('.firework-canvas');
+const finalPrizeEl = document.querySelector('.final-prize');
+const gameoverPrizeEl = document.querySelector('.gameover-prize');
+
+// --- STATE ---
+let shuffledQuestions;
+let currentIndex = 0;
+let currentQuestion = null;
+let usedQuestions = [];
+let lives = 3;
+let gameState = "playing"; // playing, win, lose
+let usedLifelines = {fifty:false,call:false,ask:false};
+
+// --- INIT GAME ---
+function startGame() {
+  gameState = 'playing';
+  lives = 3;
+  usedLifelines = {fifty:false,call:false,ask:false};
+  shuffledQuestions = shuffledArray(QUESTIONS_ORIGINAL);
+  currentIndex = 0;
+  usedQuestions = [];
+  overlayFinal.style.display = "none";
+  overlayGameover.style.display = "none";
+  overlayLifeline.style.display = "none"; // Remove lifeline overlays
+  fireworkCanvas.width = 0; fireworkCanvas.height = 0;
+  updateLives();
+  renderScale();
+  nextQuestion();
+  updateProgressBar(0);
+  // Reset lifeline btns
+  Object.values(lifelineBtns).forEach(btn=>{
+    btn.disabled = false;
+    btn.blur();
+    btn.classList.remove('used');
+  });
+}
+// --- UPDATE PROGRESS BAR ---
+function updateProgressBar(val) {
+  let perc = Math.round((val/QUESTIONS_ORIGINAL.length)*100);
+  progressBar.style.width = perc+"%";
+}
+
+// --- LIVES ---
+function updateLives() {
+  let html = "";
+  for(let i=0;i<3;++i){
+    html += `<span class="life-heart${i<3-lives?' lost':''}">${drawHeartSVG()}</span>`;
+  }
+  livesRow.innerHTML = html;
+}
+function drawHeartSVG(){
+  return `<svg width="100%" height="100%" viewBox="0 0 38 34" fill="none"><path d="M18.68 31.47l-1.26-1.13C7.42 21.16 1 15.44 1 9.5A7.37 7.37 0 0114.85 4.16l3.15 3.23 3.15-3.23A7.37 7.37 0 0137 9.5c0 5.94-6.41 11.66-16.42 20.84l-1.26 1.13z" fill="#ff6f8a" stroke="#ffe0f0" stroke-width="1.5"/></svg>`;
+}
+
+// --- MONEY SCALE ---
+function renderScale() {
+  moneyScale.innerHTML = MONEY_SCALE.map((item,i)=>{
+    let cls = i===currentIndex?'active':(i<currentIndex?'passed':'');
+    if(item.safety) cls+=" safety";
+    return `<div class="scale-row ${cls.trim()}"><span>${QUESTIONS_ORIGINAL.length-i}</span><span class="scale-amount">${item.amount}</span></div>`;
+  }).reverse().join('');
+}
+
+// --- NEXT QUESTION ---
+function nextQuestion() {
+  if(shuffledQuestions.length===0){
+    winGame();
+    return;
+  }
+  currentQuestion = shuffledQuestions.shift();
+  usedQuestions.push(currentQuestion);
+  renderScale();
+  updateProgressBar(usedQuestions.length-1);
+  renderQuestion();
+}
+
+// --- RENDER QUESTION/ANSWERS ---
+function renderQuestion(){
+  questionBlock.textContent = currentQuestion.q;
+  let abcd = ['A','B','C','D'];
+  let html = '';
+  for(let i=0;i<4;i++){
+    html += `<button class="answer-btn" data-idx="${i}"><span>${abcd[i]}.</span> ${currentQuestion.a[i]}</button>`;
+  }
+  answersBlock.innerHTML = `<div class="answer-row">${html}</div>`;
+  // Attach events
+  answersBlock.querySelectorAll('.answer-btn').forEach(btn=>{
+    btn.addEventListener('pointerdown',onAnswerClick);
+    btn.addEventListener('click',e=>e.preventDefault());
+    btn.disabled = false;
+    btn.classList.remove('correct','wrong');
+  });
+}
+
+// --- ANSWER CLICK ---
+function onAnswerClick(e){
+  if(gameState!=="playing") return;
+  let btn = e.currentTarget;
+  let idx = parseInt(btn.dataset.idx);
+  playSnd("click");
+  // Disable all for now
+  answersBlock.querySelectorAll('.answer-btn').forEach(b=>b.disabled=true);
+  // Check answer
+  if(idx === currentQuestion.correct){
+    btn.classList.add("correct");
+    playSnd("correct");
+    setTimeout(()=>{
+      if(usedQuestions.length === QUESTIONS_ORIGINAL.length){
+        winGame();
+      }else{
+        currentIndex++;
+        nextQuestion();
+        renderScale();
+      }
+    }, 900);
+    updateProgressBar(usedQuestions.length);
+  } else {
+    btn.classList.add("wrong");
+    playSnd("wrong");
+    lives--;
+    updateLives();
+    // Highlight correct answer
+    answersBlock.querySelectorAll('.answer-btn').forEach(b=>{
+      if(parseInt(b.dataset.idx)===currentQuestion.correct) b.classList.add("correct");
+    });
+    setTimeout(()=>{
+      if(lives>0){
+        // Continue, but show gameover overlay when lives run out
+        currentIndex++;
+        renderScale();
+        nextQuestion();
+      }else{
+        loseGame();
+      }
+    }, 1300);
+  }
+}
+
+// --- LIFELINES LOGIC ---
+lifelineBtns.fifty.addEventListener('pointerdown',()=>{
+  if(gameState!=="playing")return;
+  if(usedLifelines.fifty) return;
+  usedLifelines.fifty = true; lifelineBtns.fifty.disabled = true; lifelineBtns.fifty.classList.add('used');
+  playSnd("click");
+  // Hide 2 wrong options
+  let wrong = [];
+  for(let i=0;i<4;i++){
+    if(i!==currentQuestion.correct) wrong.push(i);
+  }
+  wrong = shuffledArray(wrong).slice(0,2);
+  answersBlock.querySelectorAll('.answer-btn').forEach(b=>{
+    if(wrong.includes(parseInt(b.dataset.idx))){
+      b.disabled=true; b.style.opacity=0.31; b.style.pointerEvents="none";
+    }
+  });
+});
+lifelineBtns.call.addEventListener('pointerdown',()=>{
+  if(gameState!=="playing")return;
+  if(usedLifelines.call) return;
+  usedLifelines.call = true; lifelineBtns.call.disabled = true; lifelineBtns.call.classList.add('used');
+  playSnd("click");
+  // Show overlay with friend suggestion
+  overlayLifeline.style.display = "flex";
+  overlayLifeline.querySelector('.lifeline-title').textContent = "Call a Friend";
+  let idx = currentQuestion.correct;
+  let abcd = ['A','B','C','D'];
+  let chance = Math.random();
+  let suggestion;
+  if(chance < 0.68){
+    suggestion = `I think the answer is <b>${abcd[idx]}. ${currentQuestion.a[idx]}</b>.`;
+  }else{
+    // Random wrong answer
+    let wrongs = [0,1,2,3].filter(i=>i!==idx);
+    let pick = wrongs[Math.floor(Math.random()*wrongs.length)];
+    suggestion = `Hmm... I am not sure, maybe <b>${abcd[pick]}. ${currentQuestion.a[pick]}</b>.`;
+  }
+  overlayLifeline.querySelector('.lifeline-msg').innerHTML = suggestion;
+});
+lifelineBtns.ask.addEventListener('pointerdown',()=>{
+  if(gameState!=="playing")return;
+  if(usedLifelines.ask) return;
+  usedLifelines.ask = true; lifelineBtns.ask.disabled = true; lifelineBtns.ask.classList.add('used');
+  playSnd("click");
+  overlayLifeline.style.display = "flex";
+  overlayLifeline.querySelector('.lifeline-title').textContent = "Ask the Audience";
+  // Simulate audience distribution
+  let idx = currentQuestion.correct;
+  let dist = [0,0,0,0];
+  let base = Math.floor(Math.random()*16+55);
+  dist[idx] = base;
+  let left = 100-base;
+  let pool = [0,1,2,3].filter(i=>i!==idx);
+  dist[pool[0]] = Math.floor(left*(Math.random()*0.7));
+  dist[pool[1]] = Math.floor((left-dist[pool[0]])*(Math.random()));
+  dist[pool[2]] = left-dist[pool[0]]-dist[pool[1]];
+  let bars = dist.map((n,i)=>{
+    let abcd = ['A','B','C','D'];
+    let col = i===idx?'#ffe776':'#3e6ddc';
+    return `<div style="display:flex;gap:0.31em;align-items:center;margin-bottom:0.27em;">
+      <span style="font-weight:700;font-size:1.1em;">${abcd[i]}</span>
+      <div style="width:60px;height:13px;border-radius:7px;background:#192c51;border:1px solid #304082;overflow:hidden;">
+        <div style="width:${n}%;height:100%;background:${col};border-radius:7px;"></div>
+      </div>
+      <span style="font-size:0.97em;">${n}%</span>
+      </div>`;
+  }).join('');
+  overlayLifeline.querySelector('.lifeline-msg').innerHTML = bars;
+});
+overlayLifeline.querySelector('.lifeline-close').addEventListener('pointerdown',()=>{
+  overlayLifeline.style.display = "none";
+});
+
+// --- WIN/LOSE ---
+function winGame(){
+  gameState='win';
+  let prize = MONEY_SCALE[QUESTIONS_ORIGINAL.length-1].amount;
+  overlayFinal.style.display = "flex";
+  finalPrizeEl.textContent = prize;
+  runFireworks(fireworkCanvas);
+}
+function loseGame(){
+  gameState='lose';
+  overlayGameover.style.display = "flex";
+  let safetyIdx = getLastSafetyIndex(usedQuestions.length-1);
+  let prize = safetyIdx>=0 ? MONEY_SCALE[safetyIdx].amount : '$0';
+  gameoverPrizeEl.textContent = prize;
+  fireworkCanvas.width=fireworkCanvas.height=0;
+}
+
+// --- SAFETY MONEY ---
+function getLastSafetyIndex(idx){
+  for(let i=idx;i>=0;i--){
+    if(MONEY_SCALE[i].safety) return i;
+  }
+  return -1;
+}
+
+// --- RESTART ---
+document.querySelectorAll('.btn-restart').forEach(btn=>{
+  btn.addEventListener('pointerdown',()=>{startGame();});
+});
+// Block mobile selection
+document.body.addEventListener('touchstart',e=>{
+  if(e.target.classList.contains("answer-btn")||
+     e.target.classList.contains("lifeline-btn")||
+     e.target.classList.contains("lifeline-close")) e.preventDefault();
+},{passive:false});
+
+// --- FIREWORKS / CONFETTI --- 
+function runFireworks(canvas, duration=2200) {
+  try {
+    const dpr = window.devicePixelRatio || 1;
+    let box = canvas.parentElement.getBoundingClientRect();
+    canvas.width = box.width*dpr;
+    canvas.height = box.height*dpr;
+    canvas.style.width = box.width+"px";
+    canvas.style.height = box.height+"px";
+    let ctx = canvas.getContext("2d");
+    let W=canvas.width,H=canvas.height;
+    let particles=[];
+    const colors=["#ffe776","#2b8bf8","#ff6f8a","#b4c9f7","#ffd700","#3e6ddc"];
+    const emojis = ["🥳","🎉","✨","😊"];
+    let ts = Date.now();
+    for(let i=0;i<55;++i){
+      let angle = Math.random()*Math.PI*2;
+      let speed = 1.1 + Math.random()*1.5;
+      let spread = (Math.PI/9.5) + Math.random() * (Math.PI/2.5);
+      angle += (Math.random()-0.5)*0.73;
+      let x = W/2, y = H/2 + (Math.random()-0.5)*26*dpr;
+      let color = colors[Math.floor(Math.random()*colors.length)];
+      let emoji = Math.random() > 0.7 ? emojis[Math.floor(Math.random()*emojis.length)] : null;
+      let sz = 9 + Math.random()*20;
+      let g = emoji ? 0.19 : 0.013;
+      particles.push({x,y,angle,speed,spread, color, g, sz,emoji,dx:Math.cos(angle),dy:Math.sin(angle),r:0});
+    }
+    function draw() {
+      ctx.clearRect(0,0,W,H);
+      for(let p of particles){
+        p.r += 0.035 + Math.random()*0.015;
+        p.x += p.dx * p.speed * Math.cos(p.spread);
+        p.y += p.dy * p.speed * Math.sin(p.spread) + p.r*0.15;
+        p.y += p.g * (p.r**1.7);
+        if(p.emoji){
+          ctx.font = (p.sz+12)+"px serif";
+          ctx.globalAlpha = 0.44+0.33*Math.abs(Math.sin(p.r*0.27));
+          ctx.fillText(p.emoji,p.x,p.y);
+        }else{
+          ctx.globalAlpha = 0.39+0.36*Math.abs(Math.sin(p.r*0.13));
+          ctx.beginPath();ctx.arc(p.x,p.y,p.sz,0,2*Math.PI);ctx.fillStyle=p.color;ctx.fill();
+        }
+      }
+    }
+    let ani = ()=>{
+      draw();
+      if(Date.now()-ts<duration) requestAnimationFrame(ani);
+      else {
+        ctx.clearRect(0,0,W,H);
+        canvas.width=canvas.height=0;
+      }
+    };
+    ani();
+  }catch(e){
+    let done = overlayFinal;
+    if (done && done.style.display!=="none") {
+      let confettiBox = document.createElement("div");
+      confettiBox.style.position = "absolute";
+      confettiBox.style.left="0";confettiBox.style.right="0";confettiBox.style.top="0";confettiBox.style.bottom="0";
+      confettiBox.style.pointerEvents="none";confettiBox.style.fontSize="2.5em";
+      confettiBox.style.display="flex"; confettiBox.style.justifyContent="center";confettiBox.style.alignItems="center";
+      confettiBox.innerHTML = "🎉✨🥳✨🎉";
+      overlayFinal.appendChild(confettiBox);
+      setTimeout(()=>confettiBox.remove(),1800);
+    }
+  }
+}
+
+// --- Keyboard accessibility ---
+window.addEventListener('keydown',function(e){
+  if(gameState!=="playing")return;
+  // A-D keys
+  let abcd = ['a','b','c','d'];
+  let idx = abcd.indexOf(e.key.toLowerCase());
+  if(idx<0) return;
+  let btn = answersBlock.querySelector(`.answer-btn[data-idx="${idx}"]`);
+  if(btn && !btn.disabled){
+    btn.click(); btn.focus();
+    e.preventDefault();
+  }
+});
+
+// --- INITIALIZE ---
+startGame();
+</script>
+</body>
+</html>
